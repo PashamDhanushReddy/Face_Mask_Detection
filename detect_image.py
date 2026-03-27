@@ -1,11 +1,3 @@
-"""
-detect_image.py — Face Mask Detection on a Static / Uploaded Image
-Usage: python detect_image.py --image path/to/image.jpg
-
-Detects faces, classifies Mask / No Mask, draws bounding boxes with confidence,
-and saves the annotated result as output_result.jpg.
-"""
-
 import argparse
 import cv2
 import numpy as np
@@ -17,24 +9,16 @@ from tensorflow.keras.preprocessing.image import img_to_array
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 import os
 
-# ─────────────────────────────────────────────
-# Configuration
-# ─────────────────────────────────────────────
 MODEL_PATH = "face_mask_detector.h5"
 DETECTOR_MODEL_PATH = "face_detector.tflite"
 IMG_SIZE = 224
 OUTPUT_PATH = "output_result.jpg"
-
-# Colors (BGR format)
 GREEN = (0, 200, 0)
 RED   = (0, 0, 220)
 WHITE = (255, 255, 255)
 BLACK = (0, 0, 0)
 
 
-# ─────────────────────────────────────────────
-# Load model & cascades
-# ─────────────────────────────────────────────
 def load_resources():
     """Load the trained model and MediaPipe Tasks face detector."""
     if not os.path.exists(MODEL_PATH):
@@ -54,10 +38,6 @@ def load_resources():
 
 
 def predict_mask(face_img, model):
-    """
-    Preprocess a face ROI and predict mask probability.
-    Returns: label (str), confidence (float), color (tuple)
-    """
     face_rgb = cv2.cvtColor(face_img, cv2.COLOR_BGR2RGB)
     face_resized = cv2.resize(face_rgb, (IMG_SIZE, IMG_SIZE))
     face_array = img_to_array(face_resized)
@@ -74,11 +54,8 @@ def predict_mask(face_img, model):
 
 
 def draw_annotation(image, x, y, w, h, label, confidence, color):
-    """Draw bounding box and label on the image."""
-    # Bounding box
     cv2.rectangle(image, (x, y), (x + w, y + h), color, 2)
 
-    # Label background
     label_text = f"{label}: {confidence * 100:.1f}%"
     (text_w, text_h), baseline = cv2.getTextSize(
         label_text, cv2.FONT_HERSHEY_SIMPLEX, 0.65, 2
@@ -97,7 +74,6 @@ def draw_annotation(image, x, y, w, h, label, confidence, color):
 
 
 def detect_masks_in_image(image_path, model, detector):
-    """Run face detection and mask classification on the image."""
     image = cv2.imread(image_path)
     if image is None:
         raise FileNotFoundError(f"[ERROR] Could not read image: '{image_path}'")
@@ -105,7 +81,6 @@ def detect_masks_in_image(image_path, model, detector):
     h, w = image.shape[:2]
     original = image.copy()
     
-    # MediaPipe Tasks RGB
     image_rgb = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
     mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=image_rgb)
     
@@ -130,7 +105,6 @@ def detect_masks_in_image(image_path, model, detector):
             label, confidence, color = predict_mask(face_roi, model)
             draw_annotation(image, dx, dy, dw, dh, label, confidence, color)
 
-    # Add title banner
     banner_h = 40
     banner = np.zeros((banner_h, image.shape[1], 3), dtype=np.uint8)
     banner[:] = (30, 30, 30)
@@ -153,17 +127,12 @@ def main():
     )
     args = parser.parse_args()
 
-    # Load model and cascade
     model, face_cascade = load_resources()
 
-    # Run detection
     result = detect_masks_in_image(args.image, model, face_cascade)
 
-    # Save output
     cv2.imwrite(OUTPUT_PATH, result)
     print(f"\n[INFO] Result saved to: {OUTPUT_PATH}")
-
-    # Display result
     print("[INFO] Press any key in the image window to close.")
     cv2.imshow("Face Mask Detection — Result", result)
     cv2.waitKey(0)

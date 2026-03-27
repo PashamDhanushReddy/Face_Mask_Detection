@@ -1,35 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Face Mask Detection System</title>
-  <meta name="description" content="Real-time AI-powered face mask detection using deep learning (CNN / MobileNetV2). Upload an image or use your webcam." />
+  <meta name="description"
+    content="Real-time AI-powered face mask detection using deep learning (CNN / MobileNetV2). Upload an image or use your webcam." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
   <style>
-    /* ═══════════════════════════════════════════════
-       DESIGN TOKENS
-    ═══════════════════════════════════════════════ */
     :root {
-      --bg:           #0b0f1a;
-      --surface:      #111827;
-      --surface2:     #1a2235;
-      --border:       rgba(255,255,255,0.08);
-      --accent:       #6366f1;
-      --accent2:      #8b5cf6;
-      --green:        #10b981;
-      --red:          #ef4444;
-      --yellow:       #f59e0b;
-      --text:         #f1f5f9;
-      --text-muted:   #94a3b8;
-      --glow:         rgba(99,102,241,0.35);
-      --radius:       16px;
-      --radius-sm:    10px;
-      --transition:   0.25s cubic-bezier(.4,0,.2,1);
+      --bg: #0b0f1a;
+      --surface: #111827;
+      --surface2: #1a2235;
+      --border: rgba(255, 255, 255, 0.08);
+      --accent: #6366f1;
+      --accent2: #8b5cf6;
+      --green: #10b981;
+      --red: #ef4444;
+      --yellow: #f59e0b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --glow: rgba(99, 102, 241, 0.35);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --transition: 0.25s cubic-bezier(.4, 0, .2, 1);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       font-family: 'Inter', sans-serif;
@@ -39,19 +43,18 @@
       overflow-x: hidden;
     }
 
-    /* ── Animated background grid ── */
     body::before {
       content: '';
-      position: fixed; inset: 0;
+      position: fixed;
+      inset: 0;
       background-image:
-        linear-gradient(rgba(99,102,241,.04) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(99,102,241,.04) 1px, transparent 1px);
+        linear-gradient(rgba(99, 102, 241, .04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99, 102, 241, .04) 1px, transparent 1px);
       background-size: 40px 40px;
       pointer-events: none;
       z-index: 0;
     }
 
-    /* ── Glowing orbs ── */
     .orb {
       position: fixed;
       border-radius: 50%;
@@ -59,16 +62,29 @@
       pointer-events: none;
       z-index: 0;
     }
-    .orb-1 { width:420px; height:420px; background:rgba(99,102,241,.15); top:-100px; left:-100px; }
-    .orb-2 { width:320px; height:320px; background:rgba(139,92,246,.12); bottom:50px; right:-80px; }
 
-    /* ─────────────────────────────────────
-       NAVIGATION
-    ───────────────────────────────────── */
+    .orb-1 {
+      width: 420px;
+      height: 420px;
+      background: rgba(99, 102, 241, .15);
+      top: -100px;
+      left: -100px;
+    }
+
+    .orb-2 {
+      width: 320px;
+      height: 320px;
+      background: rgba(139, 92, 246, .12);
+      bottom: 50px;
+      right: -80px;
+    }
+
     nav {
-      position: sticky; top: 0; z-index: 100;
+      position: sticky;
+      top: 0;
+      z-index: 100;
       backdrop-filter: blur(20px);
-      background: rgba(11,15,26,.8);
+      background: rgba(11, 15, 26, .8);
       border-bottom: 1px solid var(--border);
       padding: 0 2rem;
       height: 64px;
@@ -76,57 +92,93 @@
       align-items: center;
       justify-content: space-between;
     }
+
     .nav-brand {
-      display: flex; align-items: center; gap: .65rem;
-      font-weight: 700; font-size: 1.1rem; letter-spacing: -.3px;
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: -.3px;
     }
+
     .nav-brand .icon {
-      width: 36px; height: 36px;
+      width: 36px;
+      height: 36px;
       background: linear-gradient(135deg, var(--accent), var(--accent2));
       border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       font-size: 1.1rem;
     }
+
     .status-pill {
-      display: flex; align-items: center; gap: .5rem;
-      font-size: .8rem; padding: .35rem .85rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
+      font-size: .8rem;
+      padding: .35rem .85rem;
       border-radius: 999px;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text-muted);
     }
+
     .status-dot {
-      width: 8px; height: 8px; border-radius: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
       background: var(--yellow);
       animation: pulse 2s infinite;
     }
-    .status-dot.ready { background: var(--green); }
-    .status-dot.error { background: var(--red); animation: none; }
 
-    @keyframes pulse {
-      0%,100% { opacity: 1; transform: scale(1); }
-      50%      { opacity: .5; transform: scale(.85); }
+    .status-dot.ready {
+      background: var(--green);
     }
 
-    /* ─────────────────────────────────────
-       HERO
-    ───────────────────────────────────── */
+    .status-dot.error {
+      background: var(--red);
+      animation: none;
+    }
+
+    @keyframes pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: .5;
+        transform: scale(.85);
+      }
+    }
+
     .hero {
-      position: relative; z-index: 1;
+      position: relative;
+      z-index: 1;
       text-align: center;
       padding: 5rem 1.5rem 3.5rem;
     }
+
     .hero-badge {
-      display: inline-flex; align-items: center; gap: .45rem;
-      font-size: .78rem; font-weight: 600; letter-spacing: .05em;
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .05em;
       text-transform: uppercase;
       padding: .4rem 1rem;
       border-radius: 999px;
-      border: 1px solid rgba(99,102,241,.4);
-      background: rgba(99,102,241,.12);
+      border: 1px solid rgba(99, 102, 241, .4);
+      background: rgba(99, 102, 241, .12);
       color: #a5b4fc;
       margin-bottom: 1.5rem;
     }
+
     h1 {
       font-size: clamp(2rem, 5vw, 3.5rem);
       font-weight: 800;
@@ -138,6 +190,7 @@
       -webkit-text-fill-color: transparent;
       margin-bottom: 1rem;
     }
+
     .hero p {
       font-size: 1.05rem;
       color: var(--text-muted);
@@ -146,82 +199,115 @@
       line-height: 1.7;
     }
 
-    /* Stats row */
     .stats {
-      display: flex; justify-content: center; gap: 2.5rem;
+      display: flex;
+      justify-content: center;
+      gap: 2.5rem;
       flex-wrap: wrap;
     }
+
     .stat {
       text-align: center;
       animation: fadeUp .6s ease both;
     }
-    .stat:nth-child(2) { animation-delay: .1s; }
-    .stat:nth-child(3) { animation-delay: .2s; }
+
+    .stat:nth-child(2) {
+      animation-delay: .1s;
+    }
+
+    .stat:nth-child(3) {
+      animation-delay: .2s;
+    }
+
     .stat-value {
-      font-size: 1.5rem; font-weight: 800;
+      font-size: 1.5rem;
+      font-weight: 800;
       background: linear-gradient(135deg, var(--accent), var(--accent2));
       -webkit-background-clip: text;
       background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .stat-label { font-size: .78rem; color: var(--text-muted); margin-top:.15rem; }
 
-    @keyframes fadeUp {
-      from { opacity:0; transform:translateY(16px); }
-      to   { opacity:1; transform:translateY(0); }
+    .stat-label {
+      font-size: .78rem;
+      color: var(--text-muted);
+      margin-top: .15rem;
     }
 
-    /* ─────────────────────────────────────
-       MAIN LAYOUT
-    ───────────────────────────────────── */
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     main {
-      position: relative; z-index: 1;
+      position: relative;
+      z-index: 1;
       max-width: 1100px;
       margin: 0 auto;
       padding: 0 1.5rem 5rem;
     }
 
-    /* ─────────────────────────────────────
-       TAB BAR
-    ───────────────────────────────────── */
     .tab-bar {
-      display: flex; gap: .5rem;
+      display: flex;
+      gap: .5rem;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: .4rem;
       margin-bottom: 2rem;
     }
+
     .tab-btn {
       flex: 1;
-      display: flex; align-items: center; justify-content: center; gap: .55rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .55rem;
       padding: .75rem 1rem;
       border-radius: var(--radius-sm);
       border: none;
       background: transparent;
       color: var(--text-muted);
       font-family: inherit;
-      font-size: .9rem; font-weight: 500;
+      font-size: .9rem;
+      font-weight: 500;
       cursor: pointer;
       transition: var(--transition);
     }
-    .tab-btn:hover { color: var(--text); background: rgba(255,255,255,.04); }
+
+    .tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, .04);
+    }
+
     .tab-btn.active {
       background: linear-gradient(135deg, var(--accent), var(--accent2));
       color: #fff;
       box-shadow: 0 4px 20px var(--glow);
     }
-    .tab-btn svg { width:18px; height:18px; flex-shrink:0; }
 
-    /* ─────────────────────────────────────
-       TAB PANELS
-    ───────────────────────────────────── */
-    .tab-panel { display: none; }
-    .tab-panel.active { display: block; animation: fadeUp .35s ease both; }
+    .tab-btn svg {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
 
-    /* ─────────────────────────────────────
-       CARDS
-    ───────────────────────────────────── */
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeUp .35s ease both;
+    }
+
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -229,105 +315,173 @@
       padding: 2rem;
       margin-bottom: 1.5rem;
     }
+
     .card-title {
-      font-size: 1rem; font-weight: 600;
+      font-size: 1rem;
+      font-weight: 600;
       margin-bottom: 1.25rem;
-      display: flex; align-items: center; gap: .5rem;
+      display: flex;
+      align-items: center;
+      gap: .5rem;
     }
+
     .card-title::before {
-      content:'';
-      display:inline-block;
-      width:4px; height:18px;
-      border-radius:4px;
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      border-radius: 4px;
       background: linear-gradient(var(--accent), var(--accent2));
     }
 
-    /* ── DROP ZONE ── */
     .drop-zone {
-      border: 2px dashed rgba(99,102,241,.4);
+      border: 2px dashed rgba(99, 102, 241, .4);
       border-radius: var(--radius);
-      background: rgba(99,102,241,.04);
+      background: rgba(99, 102, 241, .04);
       padding: 3rem 1.5rem;
       text-align: center;
       cursor: pointer;
       transition: var(--transition);
       position: relative;
     }
-    .drop-zone:hover, .drop-zone.drag-over {
+
+    .drop-zone:hover,
+    .drop-zone.drag-over {
       border-color: var(--accent);
-      background: rgba(99,102,241,.1);
-      box-shadow: 0 0 0 4px rgba(99,102,241,.1);
+      background: rgba(99, 102, 241, .1);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, .1);
     }
+
     .drop-zone input[type="file"] {
-      position: absolute; inset: 0;
-      opacity: 0; cursor: pointer; width: 100%; height: 100%;
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
     }
+
     .dz-icon {
-      width: 56px; height: 56px;
+      width: 56px;
+      height: 56px;
       background: linear-gradient(135deg, var(--accent), var(--accent2));
       border-radius: 16px;
-      display: flex; align-items: center; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       margin: 0 auto 1rem;
       font-size: 1.6rem;
       box-shadow: 0 8px 24px var(--glow);
     }
-    .dz-title { font-size: 1rem; font-weight: 600; margin-bottom:.35rem; }
-    .dz-sub   { font-size: .82rem; color: var(--text-muted); }
-    .dz-formats {
-      display: inline-flex; gap: .4rem; margin-top: 1rem; flex-wrap: wrap; justify-content: center;
-    }
-    .badge {
-      font-size: .7rem; font-weight: 600;
-      padding: .2rem .55rem;
-      border-radius: 999px;
-      background: rgba(99,102,241,.15);
-      color: #a5b4fc;
-      border: 1px solid rgba(99,102,241,.3);
+
+    .dz-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: .35rem;
     }
 
-    /* ── BUTTONS ── */
+    .dz-sub {
+      font-size: .82rem;
+      color: var(--text-muted);
+    }
+
+    .dz-formats {
+      display: inline-flex;
+      gap: .4rem;
+      margin-top: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .badge {
+      font-size: .7rem;
+      font-weight: 600;
+      padding: .2rem .55rem;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, .15);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, .3);
+    }
+
     .btn {
-      display: inline-flex; align-items: center; gap: .5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .5rem;
       padding: .75rem 1.75rem;
       border-radius: var(--radius-sm);
       border: none;
       font-family: inherit;
-      font-size: .9rem; font-weight: 600;
+      font-size: .9rem;
+      font-weight: 600;
       cursor: pointer;
       transition: var(--transition);
     }
+
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent2));
       color: #fff;
       box-shadow: 0 4px 20px var(--glow);
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px var(--glow); }
-    .btn-primary:active { transform: translateY(0); }
-    .btn-primary:disabled {
-      opacity: .5; cursor: not-allowed; transform: none; box-shadow: none;
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 28px var(--glow);
     }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
     .btn-outline {
       background: transparent;
       color: var(--text-muted);
       border: 1px solid var(--border);
     }
-    .btn-outline:hover { border-color: var(--accent); color: var(--text); }
+
+    .btn-outline:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
     .btn-danger {
       background: linear-gradient(135deg, #ef4444, #b91c1c);
       color: #fff;
-      box-shadow: 0 4px 20px rgba(239,68,68,.3);
+      box-shadow: 0 4px 20px rgba(239, 68, 68, .3);
     }
-    .btn-danger:hover { transform: translateY(-1px); }
 
-    .btn-row { display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.25rem; }
+    .btn-danger:hover {
+      transform: translateY(-1px);
+    }
 
-    /* ── PREVIEW ── */
+    .btn-row {
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+      margin-top: 1.25rem;
+    }
+
     .preview-wrap {
       display: none;
       margin-top: 1.25rem;
     }
-    .preview-wrap.show { display: block; }
-    .preview-label { font-size: .8rem; color: var(--text-muted); margin-bottom: .5rem; }
+
+    .preview-wrap.show {
+      display: block;
+    }
+
+    .preview-label {
+      font-size: .8rem;
+      color: var(--text-muted);
+      margin-bottom: .5rem;
+    }
+
     .preview-img {
       width: 100%;
       max-height: 380px;
@@ -337,13 +491,15 @@
       background: #000;
     }
 
-    /* ── RESULT PANEL ── */
     .result-panel {
       display: none;
       margin-top: 1.5rem;
       animation: fadeUp .4s ease both;
     }
-    .result-panel.show { display: block; }
+
+    .result-panel.show {
+      display: block;
+    }
 
     .result-img-wrap {
       position: relative;
@@ -352,18 +508,24 @@
       border: 1px solid var(--border);
       background: #000;
     }
+
     .result-img-wrap img {
       width: 100%;
       max-height: 480px;
       object-fit: contain;
       display: block;
     }
+
     .result-banner {
-      position: absolute; top: 0; left: 0; right: 0;
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
       padding: .6rem 1rem;
-      background: rgba(0,0,0,.7);
+      background: rgba(0, 0, 0, .7);
       backdrop-filter: blur(8px);
-      font-size: .82rem; color: var(--text-muted);
+      font-size: .82rem;
+      color: var(--text-muted);
       font-weight: 500;
     }
 
@@ -373,36 +535,81 @@
       gap: .75rem;
       margin-top: 1rem;
     }
+
     .detection-card {
       background: var(--surface2);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
       padding: 1rem 1.1rem;
-      display: flex; align-items: center; gap: .85rem;
+      display: flex;
+      align-items: center;
+      gap: .85rem;
     }
+
     .det-icon {
-      width: 36px; height: 36px; border-radius: 10px;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.1rem; flex-shrink: 0;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
     }
-    .det-icon.mask    { background: rgba(16,185,129,.15); }
-    .det-icon.no-mask { background: rgba(239,68,68,.15); }
-    .det-label  { font-size: .9rem; font-weight: 600; }
-    .det-conf   { font-size: .78rem; color: var(--text-muted); margin-top:.1rem; }
-    .det-bar-wrap { margin-top: .5rem; height: 4px; border-radius: 4px; background: rgba(255,255,255,.08); }
-    .det-bar { height: 100%; border-radius: 4px; transition: width .6s ease; }
-    .det-bar.mask    { background: var(--green); }
-    .det-bar.no-mask { background: var(--red); }
+
+    .det-icon.mask {
+      background: rgba(16, 185, 129, .15);
+    }
+
+    .det-icon.no-mask {
+      background: rgba(239, 68, 68, .15);
+    }
+
+    .det-label {
+      font-size: .9rem;
+      font-weight: 600;
+    }
+
+    .det-conf {
+      font-size: .78rem;
+      color: var(--text-muted);
+      margin-top: .1rem;
+    }
+
+    .det-bar-wrap {
+      margin-top: .5rem;
+      height: 4px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, .08);
+    }
+
+    .det-bar {
+      height: 100%;
+      border-radius: 4px;
+      transition: width .6s ease;
+    }
+
+    .det-bar.mask {
+      background: var(--green);
+    }
+
+    .det-bar.no-mask {
+      background: var(--red);
+    }
 
     .no-face-msg {
-      text-align: center; padding: 2rem;
-      color: var(--text-muted); font-size: .9rem;
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: .9rem;
     }
-    .no-face-msg span { display:block; font-size: 2rem; margin-bottom:.5rem; }
 
-    /* ─────────────────────────────────────
-       WEBCAM SECTION
-    ───────────────────────────────────── */
+    .no-face-msg span {
+      display: block;
+      font-size: 2rem;
+      margin-bottom: .5rem;
+    }
+
     .webcam-wrap {
       position: relative;
       background: #000;
@@ -410,123 +617,194 @@
       overflow: hidden;
       border: 1px solid var(--border);
       min-height: 320px;
-      display: flex; align-items: center; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    #webcam-video, #webcam-result {
+
+    #webcam-video,
+    #webcam-result {
       width: 100%;
       max-height: 460px;
       object-fit: contain;
       display: block;
     }
-    #webcam-result { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+    #webcam-result {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
 
     .webcam-placeholder {
-      text-align: center; padding: 3rem;
+      text-align: center;
+      padding: 3rem;
       color: var(--text-muted);
     }
-    .webcam-placeholder span { font-size: 3rem; display: block; margin-bottom: .75rem; }
+
+    .webcam-placeholder span {
+      font-size: 3rem;
+      display: block;
+      margin-bottom: .75rem;
+    }
 
     .webcam-hud {
-      position: absolute; top: .75rem; left: .75rem;
-      display: flex; gap: .5rem; flex-wrap: wrap;
+      position: absolute;
+      top: .75rem;
+      left: .75rem;
+      display: flex;
+      gap: .5rem;
+      flex-wrap: wrap;
     }
+
     .hud-pill {
       backdrop-filter: blur(10px);
-      background: rgba(0,0,0,.55);
-      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(0, 0, 0, .55);
+      border: 1px solid rgba(255, 255, 255, .12);
       border-radius: 999px;
       padding: .3rem .8rem;
-      font-size: .75rem; font-weight: 600; color: #fff;
+      font-size: .75rem;
+      font-weight: 600;
+      color: #fff;
     }
-    .hud-pill.live { color: #fdba74; }
+
+    .hud-pill.live {
+      color: #fdba74;
+    }
 
     .live-dot {
       display: inline-block;
-      width: 7px; height: 7px; border-radius: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
       background: #ef4444;
       margin-right: 4px;
       animation: pulse 1.2s infinite;
     }
 
     .webcam-controls {
-      display: flex; gap: .75rem; flex-wrap: wrap; margin-top: 1.25rem; align-items: center;
+      display: flex;
+      gap: .75rem;
+      flex-wrap: wrap;
+      margin-top: 1.25rem;
+      align-items: center;
     }
+
     .fps-display {
       margin-left: auto;
-      font-size: .8rem; color: var(--text-muted);
+      font-size: .8rem;
+      color: var(--text-muted);
       padding: .4rem .9rem;
       background: var(--surface2);
       border: 1px solid var(--border);
       border-radius: 999px;
     }
+
     #face-count-badge {
-      font-size: .8rem; font-weight: 600;
+      font-size: .8rem;
+      font-weight: 600;
       padding: .35rem .85rem;
       border-radius: 999px;
-      background: rgba(99,102,241,.15);
+      background: rgba(99, 102, 241, .15);
       color: #a5b4fc;
-      border: 1px solid rgba(99,102,241,.3);
+      border: 1px solid rgba(99, 102, 241, .3);
     }
 
-    /* ─────────────────────────────────────
-       LOADING SPINNER
-    ───────────────────────────────────── */
     .spinner-overlay {
       display: none;
-      position: absolute; inset: 0;
-      background: rgba(11,15,26,.75);
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 15, 26, .75);
       backdrop-filter: blur(4px);
       border-radius: var(--radius);
-      justify-content: center; align-items: center;
+      justify-content: center;
+      align-items: center;
       z-index: 10;
-      flex-direction: column; gap: 1rem;
+      flex-direction: column;
+      gap: 1rem;
     }
-    .spinner-overlay.show { display: flex; }
+
+    .spinner-overlay.show {
+      display: flex;
+    }
+
     .spinner {
-      width: 44px; height: 44px;
-      border: 3px solid rgba(255,255,255,.1);
+      width: 44px;
+      height: 44px;
+      border: 3px solid rgba(255, 255, 255, .1);
       border-top-color: var(--accent);
       border-radius: 50%;
       animation: spin .8s linear infinite;
     }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .spinner-text { font-size: .85rem; color: var(--text-muted); }
 
-    /* ─────────────────────────────────────
-       TOAST
-    ───────────────────────────────────── */
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .spinner-text {
+      font-size: .85rem;
+      color: var(--text-muted);
+    }
+
     #toast-container {
-      position: fixed; bottom: 1.5rem; right: 1.5rem;
-      display: flex; flex-direction: column; gap: .6rem;
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: .6rem;
       z-index: 9999;
     }
+
     .toast {
-      display: flex; align-items: center; gap: .65rem;
+      display: flex;
+      align-items: center;
+      gap: .65rem;
       padding: .8rem 1.25rem;
       border-radius: var(--radius-sm);
       background: var(--surface2);
       border: 1px solid var(--border);
-      box-shadow: 0 8px 32px rgba(0,0,0,.4);
-      font-size: .85rem; font-weight: 500;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .4);
+      font-size: .85rem;
+      font-weight: 500;
       animation: slideIn .3s ease;
       min-width: 260px;
     }
-    .toast.success { border-color: rgba(16,185,129,.4); }
-    .toast.error   { border-color: rgba(239,68,68,.4);  }
-    .toast.warn    { border-color: rgba(245,158,11,.4); }
-    @keyframes slideIn {
-      from { opacity:0; transform: translateX(20px); }
-      to   { opacity:1; transform: translateX(0); }
+
+    .toast.success {
+      border-color: rgba(16, 185, 129, .4);
     }
 
-    /* ─────────────────────────────────────
-       INFORMATION SECTION
-    ───────────────────────────────────── */
+    .toast.error {
+      border-color: rgba(239, 68, 68, .4);
+    }
+
+    .toast.warn {
+      border-color: rgba(245, 158, 11, .4);
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
     .info-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 1rem;
     }
+
     .info-card {
       background: var(--surface2);
       border: 1px solid var(--border);
@@ -534,16 +812,32 @@
       padding: 1.25rem;
       transition: var(--transition);
     }
-    .info-card:hover { border-color: rgba(99,102,241,.3); transform: translateY(-2px); }
-    .info-card-icon { font-size: 1.6rem; margin-bottom: .75rem; }
-    .info-card h3   { font-size: .9rem; font-weight: 600; margin-bottom: .4rem; }
-    .info-card p    { font-size: .8rem; color: var(--text-muted); line-height: 1.6; }
 
-    /* ─────────────────────────────────────
-       FOOTER
-    ───────────────────────────────────── */
+    .info-card:hover {
+      border-color: rgba(99, 102, 241, .3);
+      transform: translateY(-2px);
+    }
+
+    .info-card-icon {
+      font-size: 1.6rem;
+      margin-bottom: .75rem;
+    }
+
+    .info-card h3 {
+      font-size: .9rem;
+      font-weight: 600;
+      margin-bottom: .4rem;
+    }
+
+    .info-card p {
+      font-size: .8rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
     footer {
-      position: relative; z-index: 1;
+      position: relative;
+      z-index: 1;
       text-align: center;
       padding: 2rem;
       border-top: 1px solid var(--border);
@@ -551,531 +845,523 @@
       font-size: .8rem;
     }
 
-    /* ─────────────────────────────────────
-       UTILITIES
-    ───────────────────────────────────── */
-    .hidden { display: none !important; }
-    .text-green  { color: var(--green); }
-    .text-red    { color: var(--red); }
-    .text-yellow { color: var(--yellow); }
-    .mt-1 { margin-top: .5rem; }
-    .mt-2 { margin-top: 1rem; }
+    .hidden {
+      display: none !important;
+    }
 
-    /* ── Responsive ── */
+    .text-green {
+      color: var(--green);
+    }
+
+    .text-red {
+      color: var(--red);
+    }
+
+    .text-yellow {
+      color: var(--yellow);
+    }
+
+    .mt-1 {
+      margin-top: .5rem;
+    }
+
+    .mt-2 {
+      margin-top: 1rem;
+    }
+
     @media (max-width: 600px) {
-      nav { padding: 0 1rem; }
-      .hero { padding: 3rem 1rem 2rem; }
-      .card { padding: 1.25rem; }
-      .stats { gap: 1.5rem; }
+      nav {
+        padding: 0 1rem;
+      }
+
+      .hero {
+        padding: 3rem 1rem 2rem;
+      }
+
+      .card {
+        padding: 1.25rem;
+      }
+
+      .stats {
+        gap: 1.5rem;
+      }
     }
   </style>
 </head>
+
 <body>
 
-<!-- Ambient orbs -->
-<div class="orb orb-1"></div>
-<div class="orb orb-2"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
 
-<!-- ── Navigation ── -->
-<nav>
-  <div class="nav-brand">
-    <div class="icon">🎭</div>
-    Face Mask Detector
-  </div>
-  <div class="status-pill" id="status-pill">
-    <div class="status-dot" id="status-dot"></div>
-    <span id="status-text">Checking model…</span>
-  </div>
-</nav>
-
-<!-- ── Hero ── -->
-<section class="hero">
-  <div class="hero-badge">🧠 Deep Learning · MobileNetV2 · OpenCV</div>
-  <h1>Real-Time Face<br>Mask Detection</h1>
-  <p>AI-powered system that detects whether a person is wearing a face mask using a <b>custom CNN model</b> trained on your unique dataset.</p>
-  <div class="stats">
-    <div class="stat">
-      <div class="stat-value">~95%</div>
-      <div class="stat-label">Validation Accuracy</div>
+  <nav>
+    <div class="nav-brand">
+      <div class="icon">🎭</div>
+      Face Mask Detector
     </div>
-    <div class="stat">
-      <div class="stat-value">2</div>
-      <div class="stat-label">Classes Detected</div>
+    <div class="status-pill" id="status-pill">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text">Checking model…</span>
     </div>
-    <div class="stat">
-      <div class="stat-value">Real-Time</div>
-      <div class="stat-label">Webcam Detection</div>
-    </div>
-  </div>
-</section>
+  </nav>
 
-<!-- ── Main Content ── -->
-<main>
-
-  <!-- Tab Bar -->
-  <div class="tab-bar" role="tablist">
-    <button class="tab-btn active" id="tab-image-btn" role="tab" onclick="switchTab('image')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/>
-        <polyline points="21,15 16,10 5,21"/>
-      </svg>
-      Image Upload
-    </button>
-    <button class="tab-btn" id="tab-webcam-btn" role="tab" onclick="switchTab('webcam')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/>
-      </svg>
-      Live Webcam
-    </button>
-  </div>
-
-  <!-- ═══ IMAGE UPLOAD TAB ═══ -->
-  <div class="tab-panel active" id="panel-image">
-
-    <div class="card">
-      <div class="card-title">Upload an Image</div>
-      <div class="drop-zone" id="drop-zone">
-        <input type="file" id="file-input" accept="image/*" />
-        <div class="dz-icon">📷</div>
-        <div class="dz-title">Drop image here or click to browse</div>
-        <div class="dz-sub">Supports JPG, PNG, WEBP — up to 10MB</div>
-        <div class="dz-formats">
-          <span class="badge">JPG</span>
-          <span class="badge">PNG</span>
-          <span class="badge">WEBP</span>
-        </div>
+  <section class="hero">
+    <div class="hero-badge">🧠 Deep Learning · OpenCV</div>
+    <h1>Real-Time Face<br>Mask Detection</h1>
+    <p>System that detects whether a person is wearing a face mask using a <b>custom CNN model</b> trained on a unique
+      dataset.</p>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-value">~95%</div>
+        <div class="stat-label">Validation Accuracy</div>
       </div>
-
-      <!-- Preview -->
-      <div class="preview-wrap" id="preview-wrap">
-        <div class="preview-label">Selected Image</div>
-        <img class="preview-img" id="preview-img" src="" alt="Preview" />
-        <div class="btn-row">
-          <button class="btn btn-primary" id="detect-btn" onclick="runImageDetection()">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
-            </svg>
-            Detect Masks
-          </button>
-          <button class="btn btn-outline" onclick="clearImage()">Clear</button>
-        </div>
+      <div class="stat">
+        <div class="stat-value">2</div>
+        <div class="stat-label">Classes Detected</div>
       </div>
-
-      <!-- Spinner -->
-      <div class="spinner-overlay" id="img-spinner">
-        <div class="spinner"></div>
-        <div class="spinner-text">Analyzing image…</div>
+      <div class="stat">
+        <div class="stat-value">Real-Time</div>
+        <div class="stat-label">Webcam Detection</div>
       </div>
     </div>
+  </section>
 
-    <!-- Result Panel -->
-    <div class="result-panel" id="img-result-panel">
+  <main>
+
+    <div class="tab-bar" role="tablist">
+      <button class="tab-btn active" id="tab-image-btn" role="tab" onclick="switchTab('image')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" />
+          <circle cx="8.5" cy="8.5" r="1.5" />
+          <polyline points="21,15 16,10 5,21" />
+        </svg>
+        Image Upload
+      </button>
+      <button class="tab-btn" id="tab-webcam-btn" role="tab" onclick="switchTab('webcam')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M23 7l-7 5 7 5V7z" />
+          <rect x="1" y="5" width="15" height="14" rx="2" />
+        </svg>
+        Live Webcam
+      </button>
+    </div>
+
+    <div class="tab-panel active" id="panel-image">
+
       <div class="card">
-        <div class="card-title">Detection Result</div>
-        <div style="position:relative;">
-          <div class="result-img-wrap">
-            <div class="result-banner" id="result-banner">—</div>
-            <img id="result-img" src="" alt="Result" />
+        <div class="card-title">Upload an Image</div>
+        <div class="drop-zone" id="drop-zone">
+          <input type="file" id="file-input" accept="image/*" />
+          <div class="dz-icon">📷</div>
+          <div class="dz-title">Drop image here or click to browse</div>
+          <div class="dz-sub">Supports JPG, PNG, WEBP — up to 10MB</div>
+          <div class="dz-formats">
+            <span class="badge">JPG</span>
+            <span class="badge">PNG</span>
+            <span class="badge">WEBP</span>
           </div>
         </div>
-        <div id="detections-container" class="mt-2"></div>
-        <div class="btn-row mt-1">
-          <button class="btn btn-outline" onclick="downloadResult()">⬇ Download Result</button>
-          <button class="btn btn-outline" onclick="clearAll()">Run Another</button>
+
+        <div class="preview-wrap" id="preview-wrap">
+          <div class="preview-label">Selected Image</div>
+          <img class="preview-img" id="preview-img" src="" alt="Preview" />
+          <div class="btn-row">
+            <button class="btn btn-primary" id="detect-btn" onclick="runImageDetection()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              Detect Masks
+            </button>
+            <button class="btn btn-outline" onclick="clearImage()">Clear</button>
+          </div>
+        </div>
+
+        <div class="spinner-overlay" id="img-spinner">
+          <div class="spinner"></div>
+          <div class="spinner-text">Analyzing image…</div>
+        </div>
+      </div>
+
+      <div class="result-panel" id="img-result-panel">
+        <div class="card">
+          <div class="card-title">Detection Result</div>
+          <div style="position:relative;">
+            <div class="result-img-wrap">
+              <div class="result-banner" id="result-banner">—</div>
+              <img id="result-img" src="" alt="Result" />
+            </div>
+          </div>
+          <div id="detections-container" class="mt-2"></div>
+          <div class="btn-row mt-1">
+            <button class="btn btn-outline" onclick="downloadResult()">⬇ Download Result</button>
+            <button class="btn btn-outline" onclick="clearAll()">Run Another</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="tab-panel" id="panel-webcam">
+
+      <div class="card">
+        <div class="card-title">Live Webcam Detection</div>
+
+        <div class="webcam-wrap" id="webcam-wrap">
+          <div class="webcam-placeholder" id="webcam-placeholder">
+            <span>📹</span>
+            <div style="font-size:.95rem;font-weight:600;margin-bottom:.4rem;">Webcam not started</div>
+            <div style="font-size:.82rem;color:var(--text-muted);">Click "Start Webcam" to begin real-time detection
+            </div>
+          </div>
+
+          <video id="webcam-video" autoplay playsinline muted class="hidden"></video>
+          <canvas id="webcam-canvas" class="hidden"></canvas>
+          <img id="webcam-result" src="" alt="Detection result" class="hidden" />
+
+          <div class="webcam-hud hidden" id="webcam-hud">
+            <div class="hud-pill live"><span class="live-dot"></span>LIVE</div>
+            <div class="hud-pill" id="hud-fps">FPS: —</div>
+            <div class="hud-pill" id="hud-faces">Faces: 0</div>
+          </div>
+        </div>
+
+        <div class="webcam-controls">
+          <button class="btn btn-primary" id="start-webcam-btn" onclick="startWebcam()">
+            ▶ Start Webcam
+          </button>
+          <button class="btn btn-danger hidden" id="stop-webcam-btn" onclick="stopWebcam()">
+            ⏹ Stop
+          </button>
+          <span id="face-count-badge" class="hidden">0 face(s) detected</span>
+          <div class="fps-display" id="fps-display" style="display:none">FPS: —</div>
+        </div>
+      </div>
+
+      <div class="card hidden" id="live-detections-card">
+        <div class="card-title">Live Detections</div>
+        <div id="live-detections-container"></div>
+      </div>
+
+    </div>
+
+    <div class="card mt-2">
+      <div class="card-title">How It Works</div>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-card-icon">🔍</div>
+          <h3>Face Detection</h3>
+          <p>MediaPipe (BlazeFace) locates all faces instantly, even with masks or side angles.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">🧠</div>
+          <h3>Custom Model</h3>
+          <p>Custom-trained CNN analyzes each face for mask compliance.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">📊</div>
+          <h3>Softmax Output</h3>
+          <p>Model outputs probability for each class: Mask vs No Mask.</p>
+        </div>
+        <div class="info-card">
+          <div class="info-card-icon">⚡</div>
+          <h3>Real-Time</h3>
+          <p>Optimized for real-time webcam processing with smooth frame rate.</p>
         </div>
       </div>
     </div>
 
-  </div><!-- /panel-image -->
+  </main>
 
-  <!-- ═══ WEBCAM TAB ═══ -->
-  <div class="tab-panel" id="panel-webcam">
+  <div id="toast-container"></div>
 
-    <div class="card">
-      <div class="card-title">Live Webcam Detection</div>
+  <footer>
+    🎭 Face Mask Detection System &nbsp;·&nbsp; Deep Learning Project &nbsp;·&nbsp; Built with TensorFlow, Keras &amp;
+    Flask
+  </footer>
 
-      <div class="webcam-wrap" id="webcam-wrap">
-        <!-- Placeholder -->
-        <div class="webcam-placeholder" id="webcam-placeholder">
-          <span>📹</span>
-          <div style="font-size:.95rem;font-weight:600;margin-bottom:.4rem;">Webcam not started</div>
-          <div style="font-size:.82rem;color:var(--text-muted);">Click "Start Webcam" to begin real-time detection</div>
-        </div>
+  <script>
+    let currentFile = null;
+    let resultBase64 = null;
+    let webcamStream = null;
+    let webcamInterval = null;
+    let isDetecting = false;
+    let frameCount = 0;
+    let lastFpsTime = Date.now();
 
-        <!-- Video element (hidden behind result) -->
-        <video id="webcam-video" autoplay playsinline muted class="hidden"></video>
-        <!-- Canvas used to capture frames (not shown) -->
-        <canvas id="webcam-canvas" class="hidden"></canvas>
-        <!-- Result overlay image -->
-        <img id="webcam-result" src="" alt="Detection result" class="hidden" />
-
-        <!-- HUD -->
-        <div class="webcam-hud hidden" id="webcam-hud">
-          <div class="hud-pill live"><span class="live-dot"></span>LIVE</div>
-          <div class="hud-pill" id="hud-fps">FPS: —</div>
-          <div class="hud-pill" id="hud-faces">Faces: 0</div>
-        </div>
-      </div>
-
-      <div class="webcam-controls">
-        <button class="btn btn-primary" id="start-webcam-btn" onclick="startWebcam()">
-          ▶ Start Webcam
-        </button>
-        <button class="btn btn-danger hidden" id="stop-webcam-btn" onclick="stopWebcam()">
-          ⏹ Stop
-        </button>
-        <span id="face-count-badge" class="hidden">0 face(s) detected</span>
-        <div class="fps-display" id="fps-display" style="display:none">FPS: —</div>
-      </div>
-    </div>
-
-    <!-- Live detections list -->
-    <div class="card hidden" id="live-detections-card">
-      <div class="card-title">Live Detections</div>
-      <div id="live-detections-container"></div>
-    </div>
-
-  </div><!-- /panel-webcam -->
-
-  <!-- ═══ INFO SECTION ═══ -->
-  <div class="card mt-2">
-    <div class="card-title">How It Works</div>
-    <div class="info-grid">
-      <div class="info-card">
-        <div class="info-card-icon">🔍</div>
-        <h3>Face Detection</h3>
-        <p>MediaPipe AI (BlazeFace) locates all faces instantly, even with masks or side angles.</p>
-      </div>
-      <div class="info-card">
-        <div class="info-card-icon">🧠</div>
-        <h3>Custom Model</h3>
-        <p>Your custom-trained MobileNetV2 CNN analyzes each face for mask compliance.</p>
-      </div>
-      <div class="info-card">
-        <div class="info-card-icon">📊</div>
-        <h3>Softmax Output</h3>
-        <p>Model outputs probability for each class: Mask vs No Mask.</p>
-      </div>
-      <div class="info-card">
-        <div class="info-card-icon">⚡</div>
-        <h3>Real-Time</h3>
-        <p>Optimized for real-time webcam processing with smooth frame rate.</p>
-      </div>
-    </div>
-  </div>
-
-</main>
-
-<!-- Toast container -->
-<div id="toast-container"></div>
-
-<!-- Footer -->
-<footer>
-  🎭 Face Mask Detection System &nbsp;·&nbsp; Deep Learning Project &nbsp;·&nbsp; Built with TensorFlow, Keras &amp; Flask
-</footer>
-
-<!-- ════════════════════════════════════════════
-     JAVASCRIPT
-═════════════════════════════════════════════ -->
-<script>
-  /* ── State ── */
-  let currentFile = null;
-  let resultBase64 = null;
-  let webcamStream = null;
-  let webcamInterval = null;
-  let isDetecting = false;
-  let frameCount = 0;
-  let lastFpsTime = Date.now();
-
-  /* ── API status check ── */
-  async function checkStatus() {
-    try {
-      const res = await fetch('/api/status');
-      const data = await res.json();
-      const dot  = document.getElementById('status-dot');
-      const txt  = document.getElementById('status-text');
-      if (data.model_loaded) {
-        dot.className = 'status-dot ready';
-        txt.textContent = 'Model Ready';
-      } else if (data.model_exists) {
-        dot.className = 'status-dot';
-        txt.textContent = 'Loading model…';
-        setTimeout(checkStatus, 3000);
-      } else {
-        dot.className = 'status-dot error';
-        txt.textContent = 'Model not found — train first';
+    async function checkStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        const dot = document.getElementById('status-dot');
+        const txt = document.getElementById('status-text');
+        if (data.model_loaded) {
+          dot.className = 'status-dot ready';
+          txt.textContent = 'Model Ready';
+        } else if (data.model_exists) {
+          dot.className = 'status-dot';
+          txt.textContent = 'Loading model…';
+          setTimeout(checkStatus, 3000);
+        } else {
+          dot.className = 'status-dot error';
+          txt.textContent = 'Model not found — train first';
+        }
+      } catch {
+        document.getElementById('status-dot').className = 'status-dot error';
+        document.getElementById('status-text').textContent = 'Server offline';
       }
-    } catch {
-      document.getElementById('status-dot').className = 'status-dot error';
-      document.getElementById('status-text').textContent = 'Server offline';
     }
-  }
-  checkStatus();
+    checkStatus();
 
-  /* ── Tab switching ── */
-  function switchTab(tab) {
-    ['image','webcam'].forEach(t => {
-      document.getElementById(`panel-${t}`).classList.toggle('active', t === tab);
-      document.getElementById(`tab-${t}-btn`).classList.toggle('active', t === tab);
-    });
-    if (tab !== 'webcam') stopWebcam();
-  }
-
-  /* ═══════════════════════════════════════
-     IMAGE UPLOAD DETECTION
-  ═══════════════════════════════════════ */
-  const dropZone  = document.getElementById('drop-zone');
-  const fileInput = document.getElementById('file-input');
-
-  fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
-
-  dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
-  dropZone.addEventListener('dragleave', ()  => dropZone.classList.remove('drag-over'));
-  dropZone.addEventListener('drop', e => {
-    e.preventDefault();
-    dropZone.classList.remove('drag-over');
-    if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-  });
-
-  function handleFile(file) {
-    if (!file) return;
-    if (!file.type.startsWith('image/')) { showToast('Please select an image file.', 'error'); return; }
-    if (file.size > 10 * 1024 * 1024)    { showToast('File too large (max 10MB).', 'warn'); return; }
-
-    currentFile = file;
-    const reader = new FileReader();
-    reader.onload = e => {
-      document.getElementById('preview-img').src = e.target.result;
-      document.getElementById('preview-wrap').classList.add('show');
-      document.getElementById('img-result-panel').classList.remove('show');
-      resultBase64 = null;
-      
-      // Auto-trigger detection
-      setTimeout(runImageDetection, 200); 
-    };
-    reader.readAsDataURL(file);
-  }
-
-  async function runImageDetection() {
-    if (!currentFile) { showToast('Please select an image first.', 'warn'); return; }
-
-    const spinner = document.getElementById('img-spinner');
-    const btn     = document.getElementById('detect-btn');
-    spinner.classList.add('show');
-    btn.disabled = true;
-
-    const formData = new FormData();
-    formData.append('image', currentFile);
-
-    try {
-      const res  = await fetch('/api/predict_image', { method: 'POST', body: formData });
-      const data = await res.json();
-
-      if (!res.ok || data.error) {
-        showToast(data.error || 'Detection failed.', 'error'); return;
-      }
-
-      resultBase64 = data.result_image;
-      displayImageResult(data);
-      showToast(`✅ Detection complete — ${data.face_count} face(s) found`, 'success');
-
-    } catch (err) {
-      showToast('Server error. Is Flask running?', 'error');
-    } finally {
-      spinner.classList.remove('show');
-      btn.disabled = false;
-    }
-  }
-
-  function displayImageResult(data) {
-    document.getElementById('result-img').src = 'data:image/jpeg;base64,' + data.result_image;
-    document.getElementById('result-banner').textContent =
-      `${data.face_count} face(s) detected — ${data.detections.filter(d=>d.label==='Mask').length} with mask, ${data.detections.filter(d=>d.label==='No Mask').length} without mask`;
-
-    const container = document.getElementById('detections-container');
-    if (data.face_count === 0) {
-      container.innerHTML = `<div class="no-face-msg"><span>🕵️</span>No faces detected in this image. Try a clearer photo.</div>`;
-    } else {
-      container.innerHTML = `<div class="detections-grid">${data.detections.map((d, i) => detectionCardHTML(d, i+1)).join('')}</div>`;
-    }
-
-    document.getElementById('img-result-panel').classList.add('show');
-
-    // Animate bars
-    setTimeout(() => {
-      data.detections.forEach((d, i) => {
-        const bar = document.getElementById(`bar-${i}`);
-        if (bar) bar.style.width = (d.confidence * 100).toFixed(1) + '%';
+    function switchTab(tab) {
+      ['image', 'webcam'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('active', t === tab);
+        document.getElementById(`tab-${t}-btn`).classList.toggle('active', t === tab);
       });
-    }, 100);
-  }
+      if (tab !== 'webcam') stopWebcam();
+    }
 
-  function detectionCardHTML(d, idx) {
-    const isMask = d.label === 'Mask';
-    const cls    = isMask ? 'mask' : 'no-mask';
-    const emoji  = isMask ? '😷' : '😐';
-    const conf   = (d.confidence * 100).toFixed(1);
-    return `
+    const dropZone = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('file-input');
+
+    fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+    dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('drag-over');
+      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+    });
+
+    function handleFile(file) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { showToast('Please select an image file.', 'error'); return; }
+      if (file.size > 10 * 1024 * 1024) { showToast('File too large (max 10MB).', 'warn'); return; }
+
+      currentFile = file;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('preview-img').src = e.target.result;
+        document.getElementById('preview-wrap').classList.add('show');
+        document.getElementById('img-result-panel').classList.remove('show');
+        resultBase64 = null;
+
+        setTimeout(runImageDetection, 200);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function runImageDetection() {
+      if (!currentFile) { showToast('Please select an image first.', 'warn'); return; }
+
+      const spinner = document.getElementById('img-spinner');
+      const btn = document.getElementById('detect-btn');
+      spinner.classList.add('show');
+      btn.disabled = true;
+
+      const formData = new FormData();
+      formData.append('image', currentFile);
+
+      try {
+        const res = await fetch('/api/predict_image', { method: 'POST', body: formData });
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          showToast(data.error || 'Detection failed.', 'error'); return;
+        }
+
+        resultBase64 = data.result_image;
+        displayImageResult(data);
+        showToast(`✅ Detection complete — ${data.face_count} face(s) found`, 'success');
+
+      } catch (err) {
+        showToast('Server error. Is Flask running?', 'error');
+      } finally {
+        spinner.classList.remove('show');
+        btn.disabled = false;
+      }
+    }
+
+    function displayImageResult(data) {
+      document.getElementById('result-img').src = 'data:image/jpeg;base64,' + data.result_image;
+      document.getElementById('result-banner').textContent =
+        `${data.face_count} face(s) detected — ${data.detections.filter(d => d.label === 'Mask').length} with mask, ${data.detections.filter(d => d.label === 'No Mask').length} without mask`;
+
+      const container = document.getElementById('detections-container');
+      if (data.face_count === 0) {
+        container.innerHTML = `<div class="no-face-msg"><span>🕵️</span>No faces detected in this image. Try a clearer photo.</div>`;
+      } else {
+        container.innerHTML = `<div class="detections-grid">${data.detections.map((d, i) => detectionCardHTML(d, i + 1)).join('')}</div>`;
+      }
+
+      document.getElementById('img-result-panel').classList.add('show');
+
+      setTimeout(() => {
+        data.detections.forEach((d, i) => {
+          const bar = document.getElementById(`bar-${i}`);
+          if (bar) bar.style.width = (d.confidence * 100).toFixed(1) + '%';
+        });
+      }, 100);
+    }
+
+    function detectionCardHTML(d, idx) {
+      const isMask = d.label === 'Mask';
+      const cls = isMask ? 'mask' : 'no-mask';
+      const emoji = isMask ? '😷' : '😐';
+      const conf = (d.confidence * 100).toFixed(1);
+      return `
       <div class="detection-card">
         <div class="det-icon ${cls}">${emoji}</div>
         <div style="flex:1;min-width:0;">
-          <div class="det-label ${isMask?'text-green':'text-red'}">${d.label}</div>
+          <div class="det-label ${isMask ? 'text-green' : 'text-red'}">${d.label}</div>
           <div class="det-conf">Face #${idx} · ${conf}% confidence</div>
           <div class="det-bar-wrap mt-1">
-            <div class="det-bar ${cls}" id="bar-${idx-1}" style="width:0%"></div>
+            <div class="det-bar ${cls}" id="bar-${idx - 1}" style="width:0%"></div>
           </div>
         </div>
       </div>`;
-  }
-
-  function downloadResult() {
-    if (!resultBase64) return;
-    const a = document.createElement('a');
-    a.href = 'data:image/jpeg;base64,' + resultBase64;
-    a.download = 'mask_detection_result.jpg';
-    a.click();
-  }
-
-  function clearImage() {
-    currentFile = null;
-    fileInput.value = '';
-    document.getElementById('preview-wrap').classList.remove('show');
-    document.getElementById('img-result-panel').classList.remove('show');
-  }
-
-  function clearAll() { clearImage(); }
-
-  /* ═══════════════════════════════════════
-     WEBCAM LIVE DETECTION
-  ═══════════════════════════════════════ */
-  async function startWebcam() {
-    try {
-      webcamStream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
-    } catch (err) {
-      showToast('Cannot access webcam: ' + err.message, 'error'); return;
     }
 
-    const video = document.getElementById('webcam-video');
-    video.srcObject = webcamStream;
-    video.classList.remove('hidden');
+    function downloadResult() {
+      if (!resultBase64) return;
+      const a = document.createElement('a');
+      a.href = 'data:image/jpeg;base64,' + resultBase64;
+      a.download = 'mask_detection_result.jpg';
+      a.click();
+    }
 
-    document.getElementById('webcam-placeholder').classList.add('hidden');
-    document.getElementById('webcam-result').classList.remove('hidden');
-    document.getElementById('webcam-hud').classList.remove('hidden');
-    document.getElementById('start-webcam-btn').classList.add('hidden');
-    document.getElementById('stop-webcam-btn').classList.remove('hidden');
-    document.getElementById('face-count-badge').classList.remove('hidden');
-    document.getElementById('fps-display').style.display = 'block';
-    document.getElementById('live-detections-card').classList.remove('hidden');
+    function clearImage() {
+      currentFile = null;
+      fileInput.value = '';
+      document.getElementById('preview-wrap').classList.remove('show');
+      document.getElementById('img-result-panel').classList.remove('show');
+    }
 
-    lastFpsTime = Date.now();
-    frameCount = 0;
+    function clearAll() { clearImage(); }
 
-    // Start sending frames
-    webcamInterval = setInterval(sendWebcamFrame, 200); // 5 FPS to backend
-    showToast('📹 Webcam started — detecting in real time', 'success');
-  }
-
-  function stopWebcam() {
-    if (webcamInterval) { clearInterval(webcamInterval); webcamInterval = null; }
-    if (webcamStream)   { webcamStream.getTracks().forEach(t => t.stop()); webcamStream = null; }
-
-    document.getElementById('webcam-video').classList.add('hidden');
-    document.getElementById('webcam-video').srcObject = null;
-    document.getElementById('webcam-result').classList.add('hidden');
-    document.getElementById('webcam-result').src = '';
-    document.getElementById('webcam-hud').classList.add('hidden');
-    document.getElementById('webcam-placeholder').classList.remove('hidden');
-    document.getElementById('start-webcam-btn').classList.remove('hidden');
-    document.getElementById('stop-webcam-btn').classList.add('hidden');
-    document.getElementById('face-count-badge').classList.add('hidden');
-    document.getElementById('fps-display').style.display = 'none';
-    document.getElementById('live-detections-card').classList.add('hidden');
-    document.getElementById('live-detections-container').innerHTML = '';
-    isDetecting = false;
-  }
-
-  async function sendWebcamFrame() {
-    if (isDetecting) return;
-
-    const video  = document.getElementById('webcam-video');
-    const canvas = document.getElementById('webcam-canvas');
-    if (!video.videoWidth) return;
-
-    canvas.width  = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(video, 0, 0);
-    const frameData = canvas.toDataURL('image/jpeg', 0.8);
-
-    isDetecting = true;
-    try {
-      const res  = await fetch('/api/predict_frame', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ frame: frameData })
-      });
-      const data = await res.json();
-
-      if (data.success) {
-        document.getElementById('webcam-result').src = 'data:image/jpeg;base64,' + data.result_image;
-
-        // Update HUD
-        document.getElementById('hud-faces').textContent = `Faces: ${data.face_count}`;
-        document.getElementById('face-count-badge').textContent = `${data.face_count} face(s) detected`;
-
-        // FPS calc
-        frameCount++;
-        const now = Date.now();
-        const elapsed = (now - lastFpsTime) / 1000;
-        if (elapsed >= 1) {
-          const fps = (frameCount / elapsed).toFixed(1);
-          document.getElementById('hud-fps').textContent = `FPS: ${fps}`;
-          document.getElementById('fps-display').textContent = `FPS: ${fps}`;
-          frameCount = 0;
-          lastFpsTime = now;
-        }
-
-        // Update live detection list
-        updateLiveDetections(data.detections);
+    async function startWebcam() {
+      try {
+        webcamStream = await navigator.mediaDevices.getUserMedia({ video: { width: 1280, height: 720 } });
+      } catch (err) {
+        showToast('Cannot access webcam: ' + err.message, 'error'); return;
       }
-    } catch { /* silent */ } finally {
+
+      const video = document.getElementById('webcam-video');
+      video.srcObject = webcamStream;
+      video.classList.remove('hidden');
+
+      document.getElementById('webcam-placeholder').classList.add('hidden');
+      document.getElementById('webcam-result').classList.remove('hidden');
+      document.getElementById('webcam-hud').classList.remove('hidden');
+      document.getElementById('start-webcam-btn').classList.add('hidden');
+      document.getElementById('stop-webcam-btn').classList.remove('hidden');
+      document.getElementById('face-count-badge').classList.remove('hidden');
+      document.getElementById('fps-display').style.display = 'block';
+      document.getElementById('live-detections-card').classList.remove('hidden');
+
+      lastFpsTime = Date.now();
+      frameCount = 0;
+
+      webcamInterval = setInterval(sendWebcamFrame, 200);
+      showToast('📹 Webcam started — detecting in real time', 'success');
+    }
+
+    function stopWebcam() {
+      if (webcamInterval) { clearInterval(webcamInterval); webcamInterval = null; }
+      if (webcamStream) { webcamStream.getTracks().forEach(t => t.stop()); webcamStream = null; }
+
+      document.getElementById('webcam-video').classList.add('hidden');
+      document.getElementById('webcam-video').srcObject = null;
+      document.getElementById('webcam-result').classList.add('hidden');
+      document.getElementById('webcam-result').src = '';
+      document.getElementById('webcam-hud').classList.add('hidden');
+      document.getElementById('webcam-placeholder').classList.remove('hidden');
+      document.getElementById('start-webcam-btn').classList.remove('hidden');
+      document.getElementById('stop-webcam-btn').classList.add('hidden');
+      document.getElementById('face-count-badge').classList.add('hidden');
+      document.getElementById('fps-display').style.display = 'none';
+      document.getElementById('live-detections-card').classList.add('hidden');
+      document.getElementById('live-detections-container').innerHTML = '';
       isDetecting = false;
     }
-  }
 
-  function updateLiveDetections(detections) {
-    const container = document.getElementById('live-detections-container');
-    if (detections.length === 0) {
-      container.innerHTML = `<div style="color:var(--text-muted);font-size:.85rem;padding:.75rem 0;">No faces in current frame</div>`;
-      return;
+    async function sendWebcamFrame() {
+      if (isDetecting) return;
+
+      const video = document.getElementById('webcam-video');
+      const canvas = document.getElementById('webcam-canvas');
+      if (!video.videoWidth) return;
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(video, 0, 0);
+      const frameData = canvas.toDataURL('image/jpeg', 0.8);
+
+      isDetecting = true;
+      try {
+        const res = await fetch('/api/predict_frame', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ frame: frameData })
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          document.getElementById('webcam-result').src = 'data:image/jpeg;base64,' + data.result_image;
+
+          document.getElementById('hud-faces').textContent = `Faces: ${data.face_count}`;
+          document.getElementById('face-count-badge').textContent = `${data.face_count} face(s) detected`;
+
+          frameCount++;
+          const now = Date.now();
+          const elapsed = (now - lastFpsTime) / 1000;
+          if (elapsed >= 1) {
+            const fps = (frameCount / elapsed).toFixed(1);
+            document.getElementById('hud-fps').textContent = `FPS: ${fps}`;
+            document.getElementById('fps-display').textContent = `FPS: ${fps}`;
+            frameCount = 0;
+            lastFpsTime = now;
+          }
+
+          updateLiveDetections(data.detections);
+        }
+      } catch { /* silent */ } finally {
+        isDetecting = false;
+      }
     }
-    container.innerHTML = `<div class="detections-grid">${detections.map((d, i) => detectionCardHTML(d, i+1)).join('')}</div>`;
-    setTimeout(() => {
-      detections.forEach((d, i) => {
-        const bar = document.getElementById(`bar-${i}`);
-        if (bar) bar.style.width = (d.confidence * 100).toFixed(1) + '%';
-      });
-    }, 50);
-  }
 
-  /* ═══════════════════════════════════════
-     TOAST NOTIFICATIONS
-  ═══════════════════════════════════════ */
-  function showToast(message, type = 'success') {
-    const icons = { success: '✅', error: '❌', warn: '⚠️' };
-    const container = document.getElementById('toast-container');
-    const toast = document.createElement('div');
-    toast.className = `toast ${type}`;
-    toast.innerHTML = `<span>${icons[type]||'ℹ️'}</span><span>${message}</span>`;
-    container.appendChild(toast);
-    setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transition = 'opacity .3s';
-      setTimeout(() => toast.remove(), 300);
-    }, 3500);
-  }
-</script>
+    function updateLiveDetections(detections) {
+      const container = document.getElementById('live-detections-container');
+      if (detections.length === 0) {
+        container.innerHTML = `<div style="color:var(--text-muted);font-size:.85rem;padding:.75rem 0;">No faces in current frame</div>`;
+        return;
+      }
+      container.innerHTML = `<div class="detections-grid">${detections.map((d, i) => detectionCardHTML(d, i + 1)).join('')}</div>`;
+      setTimeout(() => {
+        detections.forEach((d, i) => {
+          const bar = document.getElementById(`bar-${i}`);
+          if (bar) bar.style.width = (d.confidence * 100).toFixed(1) + '%';
+        });
+      }, 50);
+    }
+
+    function showToast(message, type = 'success') {
+      const icons = { success: '✅', error: '❌', warn: '⚠️' };
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity .3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+  </script>
 
 </body>
+
 </html>

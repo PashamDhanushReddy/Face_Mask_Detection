@@ -1,9 +1,3 @@
-"""
-app.py — Flask Web Backend for Face Mask Detection System
-Run: python app.py
-Then open: http://127.0.0.1:5000
-"""
-
 import os
 import io
 import base64
@@ -20,9 +14,6 @@ from tensorflow.keras.models import load_model
 from tensorflow.keras.preprocessing.image import img_to_array
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 
-# ─────────────────────────────────────────────
-# Config
-# ─────────────────────────────────────────────
 MODEL_PATH   = "face_mask_detector.h5"
 DETECTOR_MODEL_PATH = "face_detector.tflite"
 IMG_SIZE     = 224
@@ -32,9 +23,6 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 app = Flask(__name__, template_folder="templates", static_folder="static")
 CORS(app)
 
-# ─────────────────────────────────────────────
-# Load model & MediaPipe Tasks at startup
-# ─────────────────────────────────────────────
 model = None
 detector = None
 
@@ -60,9 +48,6 @@ def load_resources():
     print("[INFO] Resources loaded ✅ (MediaPipe Tasks active)")
     return True
 
-# ─────────────────────────────────────────────
-# Helpers
-# ─────────────────────────────────────────────
 def predict_face(face_img):
     """Predict mask/no-mask for a face BGR numpy array."""
     face_rgb     = cv2.cvtColor(face_img, cv2.COLOR_BGR2RGB)
@@ -78,7 +63,6 @@ def predict_face(face_img):
 
 
 def draw_boxes(image, detections):
-    """Draw bounding boxes and labels on the image."""
     GREEN = (0, 200, 0)
     RED   = (0, 0, 220)
     WHITE = (255, 255, 255)
@@ -101,34 +85,27 @@ def draw_boxes(image, detections):
 
 
 def process_image_array(image_bgr):
-    """Run detection on a BGR image array. Returns detections list + annotated image."""
     h, w = image_bgr.shape[:2]
     
-    # MediaPipe Tasks expects mp.Image
     image_rgb = cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB)
     mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=image_rgb)
     
-    # Detect faces
     detection_result = detector.detect(mp_image)
 
     detections = []
     if detection_result.detections:
         for detection in detection_result.detections:
-            # 1. Get bounding box
             bbox = detection.bounding_box
             x, y = bbox.origin_x, bbox.origin_y
             dw, dh = bbox.width, bbox.height
             
-            # Ensure coordinates are within image bounds
             x, y = max(0, x), max(0, y)
             dw, dh = min(dw, w - x), min(dh, h - y)
 
-            # 2. Extract face ROI
             face_roi = image_bgr[y:y+dh, x:x+dw]
             if face_roi.size == 0:
                 continue
                 
-            # 3. Predict Mask
             label, conf, mask_prob, no_mask_prob = predict_face(face_roi)
             
             detections.append({
@@ -149,9 +126,6 @@ def image_to_base64(image_bgr):
     return base64.b64encode(buffer).decode('utf-8')
 
 
-# ─────────────────────────────────────────────
-# Routes
-# ─────────────────────────────────────────────
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -179,7 +153,6 @@ def predict_image():
     if file.filename == '':
         return jsonify({"error": "Empty filename."}), 400
 
-    # Read image
     img_bytes = file.read()
     nparr     = np.frombuffer(img_bytes, np.uint8)
     image_bgr = cv2.imdecode(nparr, cv2.IMREAD_COLOR)
@@ -194,7 +167,7 @@ def predict_image():
         "success": True,
         "face_count": len(detections),
         "detections": detections,
-        "result_image": result_b64      # base64 JPEG
+        "result_image": result_b64
     })
 
 
@@ -208,7 +181,6 @@ def predict_frame():
     if not data or 'frame' not in data:
         return jsonify({"error": "No frame data."}), 400
 
-    # Decode base64 frame
     frame_data = data['frame']
     if ',' in frame_data:
         frame_data = frame_data.split(',')[1]
@@ -231,9 +203,6 @@ def predict_frame():
     })
 
 
-# ─────────────────────────────────────────────
-# Main
-# ─────────────────────────────────────────────
 if __name__ == '__main__':
     load_resources()
     print("\n" + "="*50)
