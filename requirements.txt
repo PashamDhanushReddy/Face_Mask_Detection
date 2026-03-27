@@ -1,0 +1,11 @@
+mediapipe
+tensorflow>=2.10.0
+keras>=2.10.0
+opencv-python>=4.5.0
+numpy>=1.21.0
+matplotlib>=3.4.0
+scikit-learn>=1.0.0
+imutils>=0.5.4
+Pillow>=8.0.0
+flask>=2.2.0
+flask-cors>=3.0.10
